@@ -290,6 +290,8 @@ void MainWindow::buildInterface()
     setCentralWidget(root);
 }
 
+
+
 QWidget *MainWindow::buildPageShell(const QString &title, const QString &description,
                                     QWidget **contentHost, QVBoxLayout **contentLayout)
 {
