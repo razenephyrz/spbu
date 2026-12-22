@@ -1,45 +1,37 @@
 cmake_minimum_required(VERSION 3.16)
-
-project(UAS VERSION 0.1 LANGUAGES CXX)
+project(spbu_ui_demo LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC_SEARCH_PATHS
+    ${CMAKE_SOURCE_DIR}/ui ${CMAKE_SOURCE_DIR}/ui/halaman
+    ${CMAKE_SOURCE_DIR}/ui/komponen ${CMAKE_SOURCE_DIR}/ui/dialog)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
-qt_standard_project_setup()
+include_directories(src src/halaman)
 
-qt_add_executable(UAS
+add_executable(spbu_ui_demo
     src/main.cpp
-    src/ui/mainwindow.cpp
-    src/ui/dashboard_page.cpp
-    src/ui/transactions_page.cpp
-    src/ui/budget_page.cpp
-    src/ui/ui_helpers.cpp
-    src/services/expense_service.cpp
-    src/data/persistence.cpp
-    include/ui/mainwindow.h
-    include/model/expense.h
-    include/services/expense_service.h
-    include/ui/helpers.h
-    mainwindow.ui
-)
+    Backend/models.cpp Backend/models.h
+    Backend/budget.cpp Backend/budget.h
+    Backend/storage.cpp Backend/storage.h
+    src/appstyle.cpp src/appstyle.h
+    src/demowindow.cpp src/demowindow.h
+    src/doughnutchartwidget.cpp src/doughnutchartwidget.h
+    # Header halaman harus didaftarkan agar AUTOUIC menemukannya
+    src/halaman/halamanberanda.h src/halaman/halamanmutasi.h
+    src/halaman/halamanchart.h src/halaman/halamancsv.h
+    ui/ikon.qrc
+    ui/jendelautama.ui
+    ui/halaman/halamanberanda.ui ui/halaman/halamanmutasi.ui
+    ui/halaman/halamanchart.ui ui/halaman/halamancsv.ui
+    ui/komponen/itemtransaksi.ui ui/komponen/itemlegenda.ui
+    ui/komponen/itemtetap.ui ui/komponen/toast.ui
+    ui/dialog/dialogtransaksi.ui ui/dialog/dialogtetap.ui ui/dialog/dialogkonfirmasi.ui)
 
-target_include_directories(UAS PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-
-target_link_libraries(UAS PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
-
-set_target_properties(UAS PROPERTIES
-    AUTOUIC_SEARCH_PATHS ${CMAKE_CURRENT_SOURCE_DIR}
-    MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
-    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
-    MACOSX_BUNDLE TRUE
-    WIN32_EXECUTABLE TRUE
-)
-
-include(GNUInstallDirs)
-install(TARGETS UAS
-    BUNDLE DESTINATION .
-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-)
+target_include_directories(spbu_ui_demo PRIVATE Backend)
+target_link_libraries(spbu_ui_demo PRIVATE Qt6::Widgets)

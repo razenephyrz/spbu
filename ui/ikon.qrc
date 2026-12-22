@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file>ikon/panah-bawah.png</file>
+    </qresource>
+</RCC>

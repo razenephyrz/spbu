@@ -1,12 +1,16 @@
 #include <QApplication>
-#include "ui/mainwindow.h"
 
-int main(int argc, char *argv[])
-{
-    QApplication a(argc, argv);
+#include "appstyle.h"
+#include "storage.h"
+#include "demowindow.h"
 
-    MainWindow w;
-    w.show();
+int main(int argc, char *argv[]) {
+    QApplication app(argc, argv);
+    configureApplicationStyle(app);
+    muatData();
 
-    return a.exec();
+    DemoWindow window;
+    window.show();
+
+    return app.exec();
 }

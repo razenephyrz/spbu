@@ -1,0 +1,629 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>HalamanBeranda</class>
+ <widget class="QWidget" name="HalamanBeranda">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1000</width>
+    <height>760</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Beranda</string>
+  </property>
+  <property name="styleSheet">
+   <string>QWidget#HalamanBeranda{background:#EEEFEA;font-family:&quot;Inter&quot;,&quot;Segoe UI&quot;,Arial,sans-serif;color:#26332D;}</string>
+  </property>
+  <layout class="QVBoxLayout" name="HalamanBerandaRoot">
+   <property name="spacing">
+    <number>0</number>
+   </property>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QScrollArea" name="HalamanBerandaScroll">
+     <property name="styleSheet">
+      <string>QScrollArea#HalamanBerandaScroll{background:#EEEFEA;border:none;}</string>
+     </property>
+     <property name="frameShape">
+      <enum>QFrame::Shape::NoFrame</enum>
+     </property>
+     <property name="horizontalScrollBarPolicy">
+      <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
+     </property>
+     <property name="widgetResizable">
+      <bool>true</bool>
+     </property>
+     <widget class="QWidget" name="HalamanBerandaContents">
+      <property name="styleSheet">
+       <string>QWidget#HalamanBerandaContents{background:#EEEFEA;}</string>
+      </property>
+      <layout class="QVBoxLayout" name="berandaLay">
+       <property name="spacing">
+        <number>24</number>
+       </property>
+       <property name="leftMargin">
+        <number>24</number>
+       </property>
+       <property name="topMargin">
+        <number>24</number>
+       </property>
+       <property name="rightMargin">
+        <number>24</number>
+       </property>
+       <property name="bottomMargin">
+        <number>24</number>
+       </property>
+       <item>
+        <layout class="QHBoxLayout" name="berandaHead">
+         <property name="spacing">
+          <number>8</number>
+         </property>
+         <item>
+          <layout class="QVBoxLayout" name="berandaHeadL">
+           <property name="spacing">
+            <number>2</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="berandaSub">
+             <property name="styleSheet">
+              <string>font-size:14px;font-weight:400;color:#68736C;</string>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QLabel" name="berandaTitle">
+           <property name="styleSheet">
+            <string>font-size:24px;font-weight:700;color:#26332D;</string>
+           </property>
+           <property name="text">
+            <string>Beranda</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="berandaHeadSp">
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblTanggalBeranda">
+           <property name="enabled">
+            <bool>true</bool>
+           </property>
+           <property name="styleSheet">
+            <string>background:#FFFFFF;border:1px solid #C9CEC7;border-radius:2px;padding:6px 12px;font-size:12px;font-weight:500;color:#68736C;</string>
+           </property>
+           <property name="text">
+            <string>Jumat, 18 Desember 2026</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="statRow">
+         <property name="spacing">
+          <number>16</number>
+         </property>
+         <item>
+          <widget class="QFrame" name="stSaldoCard">
+           <property name="styleSheet">
+            <string>QFrame#stSaldoCard{background:transparent;border:none;border-right:1px solid #C9CEC7;}</string>
+           </property>
+           <layout class="QVBoxLayout" name="stSaldoLay">
+            <property name="spacing">
+             <number>6</number>
+            </property>
+            <property name="leftMargin">
+             <number>12</number>
+            </property>
+            <property name="topMargin">
+             <number>10</number>
+            </property>
+            <property name="rightMargin">
+             <number>12</number>
+            </property>
+            <property name="bottomMargin">
+             <number>10</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="stSaldoCap">
+              <property name="styleSheet">
+               <string>font-size:12px;font-weight:500;color:#68736C;</string>
+              </property>
+              <property name="text">
+               <string>Sisa Saldo Saat Ini</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="stSaldoVal">
+              <property name="styleSheet">
+               <string>font-size:24px;font-weight:700;color:#26332D;</string>
+              </property>
+              <property name="text">
+               <string>Rp 0</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="stSaldoHint">
+              <property name="styleSheet">
+               <string>font-size:11px;font-weight:400;color:#68736C;</string>
+              </property>
+              <property name="text">
+               <string>Akumulasi seluruh pemasukan &amp; pengeluaran</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="stIncCard">
+           <property name="styleSheet">
+            <string>QFrame#stIncCard{background:transparent;border:none;border-right:1px solid #C9CEC7;}</string>
+           </property>
+           <layout class="QVBoxLayout" name="stIncLay">
+            <property name="spacing">
+             <number>6</number>
+            </property>
+            <property name="leftMargin">
+             <number>12</number>
+            </property>
+            <property name="topMargin">
+             <number>10</number>
+            </property>
+            <property name="rightMargin">
+             <number>12</number>
+            </property>
+            <property name="bottomMargin">
+             <number>10</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="stIncCap">
+              <property name="styleSheet">
+               <string>font-size:12px;font-weight:500;color:#68736C;</string>
+              </property>
+              <property name="text">
+               <string>Total Pemasukan (Bulan Ini)</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="stIncVal">
+              <property name="styleSheet">
+               <string>font-size:24px;font-weight:700;color:#287653;</string>
+              </property>
+              <property name="text">
+               <string>Rp 0</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="stIncHint">
+              <property name="styleSheet">
+               <string>font-size:11px;font-weight:400;color:#68736C;</string>
+              </property>
+              <property name="text">
+               <string>0 transaksi masuk</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="stExpCard">
+           <property name="styleSheet">
+            <string>QFrame#stExpCard{background:transparent;border:none;}</string>
+           </property>
+           <layout class="QVBoxLayout" name="stExpLay">
+            <property name="spacing">
+             <number>6</number>
+            </property>
+            <property name="leftMargin">
+             <number>12</number>
+            </property>
+            <property name="topMargin">
+             <number>10</number>
+            </property>
+            <property name="rightMargin">
+             <number>12</number>
+            </property>
+            <property name="bottomMargin">
+             <number>10</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="stExpCap">
+              <property name="styleSheet">
+               <string>font-size:12px;font-weight:500;color:#68736C;</string>
+              </property>
+              <property name="text">
+               <string>Total Pengeluaran (Bulan Ini)</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="stExpVal">
+              <property name="styleSheet">
+               <string>font-size:24px;font-weight:700;color:#B94E43;</string>
+              </property>
+              <property name="text">
+               <string>Rp 0</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="stExpHint">
+              <property name="styleSheet">
+               <string>font-size:11px;font-weight:400;color:#68736C;</string>
+              </property>
+              <property name="text">
+               <string>0 transaksi keluar</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QFrame" name="barTetap">
+         <property name="styleSheet">
+          <string>QFrame#barTetap{background:transparent;border: none;border-top:1px solid #C9CEC7;border-bottom:1px solid #C9CEC7;}</string>
+         </property>
+         <layout class="QHBoxLayout" name="barTetapLay">
+          <property name="spacing">
+           <number>12</number>
+          </property>
+          <property name="leftMargin">
+           <number>20</number>
+          </property>
+          <property name="topMargin">
+           <number>14</number>
+          </property>
+          <property name="rightMargin">
+           <number>20</number>
+          </property>
+          <property name="bottomMargin">
+           <number>14</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="barTetapIcon">
+            <property name="styleSheet">
+             <string>background:transparent;color:#456B56;border:1px solid #BFC7BD;border-radius:0;font-size:16px;font-weight:700;</string>
+            </property>
+            <property name="text">
+             <string>↻</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignmentFlag::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QVBoxLayout" name="barTetapText">
+            <property name="spacing">
+             <number>0</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="lblBarTetapTitle">
+              <property name="styleSheet">
+               <string>font-size:14px;font-weight:700;color:#456B56;</string>
+              </property>
+              <property name="text">
+               <string>Pemasukan &amp; Pengeluaran Tetap</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblBarTetapSummary">
+              <property name="styleSheet">
+               <string>font-size:12px;font-weight:400;color:#456B56;</string>
+              </property>
+              <property name="text">
+               <string>0 item rutin bulanan tersimpan</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <spacer name="barTetapSp">
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnAturTetap">
+            <property name="styleSheet">
+             <string>QPushButton{background:#E4E7E0;color:#26332D;border:1px solid #BFC7BD;border-radius:2px;padding:6px 12px;font-size:12px;font-weight:600;}QPushButton:hover{background:#FFFFFF;color:#456B56;}</string>
+            </property>
+            <property name="text">
+             <string>Atur →</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="aksiUtama">
+         <property name="spacing">
+          <number>12</number>
+         </property>
+         <item>
+          <widget class="QPushButton" name="btnPengeluaranMain">
+           <property name="styleSheet">
+            <string>QPushButton{background:#F5E8E5;color:#A64036;border:1px solid #DDB8B1;border-radius:2px;padding:5px 14px;min-height:20px;font-size:14px;font-weight:600;}QPushButton:hover{background:#EFDAD5;border-color:#C9877D;}QPushButton:pressed{background:#E6C9C2;}QPushButton:disabled{color:#A99A97;background:#F1ECEA;border-color:#DED5D2;}</string>
+           </property>
+           <property name="text">
+            <string>−   Pengeluaran</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnPemasukanMain">
+           <property name="styleSheet">
+            <string>QPushButton{background:#E5EFE7;color:#246B4D;border:1px solid #A9C9B5;border-radius:2px;padding:10px 14px;min-height:20px;font-size:14px;font-weight:600;}QPushButton:hover{background:#D4E6D9;border-color:#79A98D;}QPushButton:pressed{background:#C5DCCB;}QPushButton:disabled{color:#8FA497;background:#EDF1ED;border-color:#D4DED6;}</string>
+           </property>
+           <property name="text">
+            <string>+   Pemasukan</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QFrame" name="dashWarningPanel">
+         <property name="visible">
+          <bool>false</bool>
+         </property>
+         <property name="styleSheet">
+          <string>QFrame#dashWarningPanel{background:#F5E8E5;border:1px solid rgba(224,122,122,0.40);border-radius:2px;}</string>
+         </property>
+         <layout class="QHBoxLayout" name="warnLay">
+          <property name="spacing">
+           <number>12</number>
+          </property>
+          <property name="leftMargin">
+           <number>16</number>
+          </property>
+          <property name="topMargin">
+           <number>16</number>
+          </property>
+          <property name="rightMargin">
+           <number>16</number>
+          </property>
+          <property name="bottomMargin">
+           <number>16</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="warnIcon">
+            <property name="styleSheet">
+             <string>background:#B94E43;color:#FFFFFF;border:none;border-radius:2px;font-size:14px;font-weight:700;</string>
+            </property>
+            <property name="text">
+             <string>!</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignmentFlag::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QVBoxLayout" name="warnText">
+            <property name="spacing">
+             <number>4</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="lblWarnTitle">
+              <property name="styleSheet">
+               <string>font-size:14px;font-weight:700;color:#B94E43;</string>
+              </property>
+              <property name="text">
+               <string>Peringatan Batas Pengeluaran</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblWarnList">
+              <property name="styleSheet">
+               <string>font-size:13px;font-weight:400;color:#26332D;</string>
+              </property>
+              <property name="text">
+               <string>• Pos Makan hari ini melebihi batas harian</string>
+              </property>
+              <property name="wordWrap">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnCekTarget">
+            <property name="styleSheet">
+             <string>QPushButton{background:transparent;color:#B94E43;border:1px solid transparent;border-radius:2px;padding:4px 6px;font-size:12px;font-weight:700;}</string>
+            </property>
+            <property name="text">
+             <string>Cek Target</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="cardRecent">
+         <property name="styleSheet">
+          <string>QFrame#cardRecent{background:#FFFFFF;border:1px solid #C9CEC7;border-radius:2px;}</string>
+         </property>
+         <layout class="QVBoxLayout" name="recentLay">
+          <property name="spacing">
+           <number>0</number>
+          </property>
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="QFrame" name="recentHead">
+            <property name="styleSheet">
+             <string>QFrame#recentHead{background:transparent;border:none;border-bottom:2px solid #AEB7AC;}</string>
+            </property>
+            <layout class="QHBoxLayout" name="recentHeadLay">
+             <property name="spacing">
+              <number>8</number>
+             </property>
+             <property name="leftMargin">
+              <number>20</number>
+             </property>
+             <property name="topMargin">
+              <number>16</number>
+             </property>
+             <property name="rightMargin">
+              <number>20</number>
+             </property>
+             <property name="bottomMargin">
+              <number>16</number>
+             </property>
+             <item>
+              <layout class="QVBoxLayout" name="recentHeadText">
+               <property name="spacing">
+                <number>0</number>
+               </property>
+               <item>
+                <widget class="QLabel" name="lblRecentTitle">
+                 <property name="styleSheet">
+                  <string>font-size:14px;font-weight:700;color:#26332D;</string>
+                 </property>
+                 <property name="text">
+                  <string>Transaksi Terbaru</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="lblRecentSub">
+                 <property name="styleSheet">
+                  <string>font-size:11px;font-weight:400;color:#68736C;</string>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="recentSp">
+               <property name="orientation">
+                <enum>Qt::Orientation::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>20</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnLihatMutasi">
+               <property name="styleSheet">
+                <string>QPushButton{background:transparent;color:#456B56;border:none;font-size:12px;font-weight:700;padding:2px 4px;}QPushButton:hover{text-decoration:underline;}</string>
+               </property>
+               <property name="text">
+                <string>Lihat Semua Mutasi →</string>
+               </property>
+               <property name="flat">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QFrame" name="recentBody">
+            <property name="styleSheet">
+             <string>QFrame#recentBody{background:transparent;border:none;}</string>
+            </property>
+            <layout class="QVBoxLayout" name="recentList">
+             <property name="spacing">
+              <number>0</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="lblRecentEmpty">
+               <property name="styleSheet">
+                <string>font-size:14px;font-weight:400;color:#68736C;padding:40px 20px;</string>
+               </property>
+               <property name="text">
+                <string>Belum ada transaksi. Klik tombol Pengeluaran atau Pemasukan di atas untuk mulai mencatat.</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignCenter</set>
+               </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
