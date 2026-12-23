@@ -9,8 +9,8 @@ bool tanggalValid(const string& t) {
         if (i != 4 && i != 7 && (t[i] < '0' || t[i] > '9')) {
             return false;
         }
-    int bulan = (t[5] - '0') * 10 + (t[6] - '0');
-    int hari = (t[8] - '0') * 10 + (t[9] - '0');
+    int bulan = stoi(t.substr(5, 2));
+    int hari = stoi(t.substr(8, 2));
     return bulan >= 1 && bulan <= 12 && hari >= 1 && hari <= 31;
 }
 
