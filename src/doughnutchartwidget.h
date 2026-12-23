@@ -5,7 +5,7 @@
 #include <QString>
 #include <QVector>
 
-// Dipindahkan dari jendelautama.h agar bisa dipakai sebagai promoted widget di file .ui
+// Dipindahkan dari mainwindow.h agar bisa dipakai sebagai promoted widget di file .ui
 class DoughnutChartWidget : public QWidget {
 public:
     struct Segment {
@@ -26,4 +26,4 @@ private:
     QString m_value = "Rp 0";
 };
 
-#endif // DOUGHNUTCHARTWIDGET_H
+#endif

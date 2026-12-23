@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>JendelaUtama</class>
- <widget class="QMainWindow" name="JendelaUtama">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -20,7 +20,7 @@
    </size>
   </property>
   <property name="styleSheet">
-   <string>QMainWindow#JendelaUtama{background:#EEEFEA;font-family:"Inter","Segoe UI",Arial,sans-serif;}</string>
+    <string>QMainWindow#MainWindow{background:#EEEFEA;font-family:"Inter","Segoe UI",Arial,sans-serif;}</string>
   </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QHBoxLayout" name="rootLay">

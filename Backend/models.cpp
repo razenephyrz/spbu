@@ -1,7 +1,7 @@
 #include "models.h"
 
-DataAplikasi data;
+DataAplikasi applicationData;
 
 DataAplikasi& dataAplikasi() {
-    return data;
+    return applicationData;
 }

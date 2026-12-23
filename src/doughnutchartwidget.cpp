@@ -9,8 +9,7 @@ DoughnutChartWidget::DoughnutChartWidget(QWidget *parent) : QWidget(parent) {
     setMinimumSize(280, 280);
 }
 
-void DoughnutChartWidget::setData(
-    const QVector<Segment> &segments, const QString &title, const QString &value) {
+void DoughnutChartWidget::setData(const QVector<Segment> &segments, const QString &title, const QString &value) {
     m_segments = segments;
     m_title = title;
     m_value = value;
@@ -44,8 +43,7 @@ void DoughnutChartWidget::paintEvent(QPaintEvent *) {
     } else {
         int startAngle = 90 * 16;
         for (const Segment &segment : m_segments) {
-            const int spanAngle =
-                -qRound((double(segment.value) / double(total)) * 360.0 * 16.0);
+            const int spanAngle = -qRound((double(segment.value) / double(total)) * 360.0 * 16.0);
             QPen pen(QColor(segment.color), penWidth);
             pen.setCapStyle(Qt::FlatCap);
             painter.setPen(pen);
@@ -59,6 +57,5 @@ void DoughnutChartWidget::paintEvent(QPaintEvent *) {
     painter.drawText(QRectF(0, widgetHeight / 2.0 - 22, widgetWidth, 20), Qt::AlignCenter, m_title);
     painter.setPen(QColor("#2D3748"));
     painter.setFont(QFont("Segoe UI", 13, QFont::Bold));
-    painter.drawText(
-        QRectF(0, widgetHeight / 2.0, widgetWidth, 26), Qt::AlignCenter, m_value);
+    painter.drawText(QRectF(0, widgetHeight / 2.0, widgetWidth, 26), Qt::AlignCenter, m_value);
 }

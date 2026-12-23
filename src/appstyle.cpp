@@ -22,10 +22,7 @@ void configureApplicationStyle(QApplication &app) {
     app.setStyleSheet(R"QSS(
         QWidget { font-family: "Segoe UI", "Noto Sans", sans-serif; font-size: 10pt; color: #26332D; }
         QToolTip { background: #26332D; color: #FFFFFF; border: 1px solid #26332D; padding: 5px 8px; }
-        QLineEdit, QComboBox, QDateEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit, QTextEdit {
-            background: #FFFFFF; color: #26332D; border: 1px solid #BFC7BD;
-            border-radius: 1px; padding: 5px 7px; selection-background-color: #456B56;
-        }
+        QLineEdit, QComboBox, QDateEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit, QTextEdit {background: #FFFFFF; color: #26332D; border: 1px solid #BFC7BD;border-radius: 1px; padding: 5px 7px; selection-background-color: #456B56;}
         QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus,
         QPlainTextEdit:focus, QTextEdit:focus { border: 1px solid #456B56; }
         QComboBox::drop-down, QDateEdit::drop-down { border: none; width: 22px; }

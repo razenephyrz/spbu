@@ -2,14 +2,14 @@
 
 #include "appstyle.h"
 #include "storage.h"
-#include "demowindow.h"
+#include "mainwindow.h"
 
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     configureApplicationStyle(app);
     muatData();
 
-    DemoWindow window;
+    MainWindow window;
     window.show();
 
     return app.exec();

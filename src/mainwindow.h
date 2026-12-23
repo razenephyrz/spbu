@@ -1,15 +1,15 @@
-#ifndef DEMOWINDOW_H
-#define DEMOWINDOW_H
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
 
 #include <QMainWindow>
 
-#include "ui_jendelautama.h"
+#include "ui_mainwindow.h"
 
 class QFrame;
 
-class DemoWindow : public QMainWindow {
+class MainWindow : public QMainWindow {
 public:
-    explicit DemoWindow(QWidget *parent = nullptr);
+    explicit MainWindow(QWidget *parent = nullptr);
 
 private:
     void setupNavigation();
@@ -27,8 +27,8 @@ private:
     void refreshTransactionTotals();
     void addTransaction(bool income);
 
-    Ui::JendelaUtama ui_;
+    Ui::MainWindow ui_;
     bool chartIncome_ = false;
 };
 
-#endif // DEMOWINDOW_H
+#endif // MAINWINDOW_H

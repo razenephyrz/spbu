@@ -1,4 +1,4 @@
-#include "demowindow.h"
+#include "mainwindow.h"
 
 #include <algorithm>
 #include <map>
@@ -377,7 +377,7 @@ bool showFixedItemsDialog(QWidget *parent, qint64 currentExpense, qint64 current
 
 } // namespace
 
-DemoWindow::DemoWindow(QWidget *parent) : QMainWindow(parent) {
+MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     ui_.setupUi(this);
     resize(1160, 760);
 
@@ -389,7 +389,7 @@ DemoWindow::DemoWindow(QWidget *parent) : QMainWindow(parent) {
     refreshAll();
 }
 
-void DemoWindow::setupNavigation() {
+void MainWindow::setupNavigation() {
     auto &home = ui_.halamanBeranda->ui;
     const QVector<QPushButton *> navigationButtons = {
         ui_.navBeranda, ui_.navMutasi, ui_.navChart, ui_.navCsv};
@@ -415,11 +415,11 @@ void DemoWindow::setupNavigation() {
             : "Anggaran belum diatur");
 }
 
-void DemoWindow::setupHome() {
+void MainWindow::setupHome() {
     ui_.halamanBeranda->ui.dashWarningPanel->hide();
 }
 
-void DemoWindow::setupTransactions() {
+void MainWindow::setupTransactions() {
     auto &home = ui_.halamanBeranda->ui;
     auto &mutations = ui_.halamanMutasi->ui;
     mutations.dtMutHari->setDate(QDate::currentDate());
@@ -480,7 +480,7 @@ void DemoWindow::setupTransactions() {
                      [this] { refreshTransactions(); });
 }
 
-void DemoWindow::attachTransactionActions(QFrame *transactionRow) {
+void MainWindow::attachTransactionActions(QFrame *transactionRow) {
     auto *deleteButton = transactionRow->findChild<QPushButton *>("btnItHapus");
     auto *editButton = transactionRow->findChild<QPushButton *>("btnItEdit");
 
@@ -559,7 +559,7 @@ void DemoWindow::attachTransactionActions(QFrame *transactionRow) {
     });
 }
 
-void DemoWindow::refreshTransactions() {
+void MainWindow::refreshTransactions() {
     auto &mutations = ui_.halamanMutasi->ui;
     while (mutations.mutasiList->count() > 1) {
         QLayoutItem *item = mutations.mutasiList->takeAt(0);
@@ -639,7 +639,7 @@ void DemoWindow::refreshTransactions() {
     refreshTransactionTotals();
 }
 
-void DemoWindow::refreshTransactionTotals() {
+void MainWindow::refreshTransactionTotals() {
     auto &mutations = ui_.halamanMutasi->ui;
     int transactionCount = 0;
     qint64 totalExpense = 0;
@@ -661,7 +661,7 @@ void DemoWindow::refreshTransactionTotals() {
     mutations.lblMutEmpty->setVisible(transactionCount == 0);
 }
 
-void DemoWindow::refreshHome() {
+void MainWindow::refreshHome() {
     auto &home = ui_.halamanBeranda->ui;
     while (home.recentList->count() > 1) {
         QLayoutItem *item = home.recentList->takeAt(0);
@@ -722,7 +722,7 @@ void DemoWindow::refreshHome() {
     home.lblRecentEmpty->setVisible(recentCount == 0);
 }
 
-void DemoWindow::refreshChart(bool income) {
+void MainWindow::refreshChart(bool income) {
     auto &chartPage = ui_.halamanChart->ui;
     for (int index = chartPage.legendList->count() - 1; index >= 0; --index) {
         QLayoutItem *item = chartPage.legendList->itemAt(index);
@@ -778,7 +778,7 @@ void DemoWindow::refreshChart(bool income) {
         formatRupiah(total));
 }
 
-void DemoWindow::refreshAll() {
+void MainWindow::refreshAll() {
     refreshHome();
     refreshTransactions();
     refreshChart(chartIncome_);
@@ -792,7 +792,7 @@ void DemoWindow::refreshAll() {
             : "Anggaran belum diatur");
 }
 
-void DemoWindow::addTransaction(bool income) {
+void MainWindow::addTransaction(bool income) {
     Transaction transaction;
     if (!showTransactionDialog(this, income, "Catat Transaksi", transaction)) {
         return;
@@ -812,7 +812,7 @@ void DemoWindow::addTransaction(bool income) {
     refreshAll();
 }
 
-void DemoWindow::setupChart() {
+void MainWindow::setupChart() {
     auto &chartPage = ui_.halamanChart->ui;
     QObject::connect(chartPage.btnChartKeluar, &QPushButton::clicked, this,
                      [this] { chartIncome_ = false; refreshChart(false); });
@@ -822,7 +822,7 @@ void DemoWindow::setupChart() {
                      [this] { refreshChart(chartIncome_); });
 }
 
-void DemoWindow::setupCsv() {
+void MainWindow::setupCsv() {
     auto &csvPage = ui_.halamanCsv->ui;
 
     const auto showToast = [this](const QString &message, const QString &color) {
@@ -896,7 +896,7 @@ void DemoWindow::setupCsv() {
     });
 }
 
-void DemoWindow::refreshCsvPreview() {
+void MainWindow::refreshCsvPreview() {
     auto &csvPage = ui_.halamanCsv->ui;
     QStringList transactionLines = {
         "id,tanggal,tipe,kategori,nominal,catatan"};

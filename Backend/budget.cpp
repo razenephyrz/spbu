@@ -15,7 +15,7 @@ bool tanggalValid(const string& t) {
 }
 
 bool tahunKabisat(int tahun) {
-    return tahun % 400 == 0 || (tahun % 4 == 0 && tahun % 100 != 0);
+    return tahun % 4 == 0;
 }
 
 long nomorHari(const string& tanggal) {
@@ -37,7 +37,6 @@ int selisihHari(const string& a, const string& b) {
     return nomorHari(b) - nomorHari(a);
 }
 
-// ---------- anggaran ----------
 void reloadData() {
     DataAplikasi& data = dataAplikasi();
     data.pemasukanTetap = data.anggaran.uangBulanan;

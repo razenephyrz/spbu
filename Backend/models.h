@@ -3,33 +3,35 @@
 #include <string>
 #include <vector>
 
+using namespace std;
+
 struct AnggaranBulanan {
     double uangBulanan = 0;
     double biayaTetap = 0;
-    std::string tanggalMulai;
-    std::string tanggalAkhir;
+    string tanggalMulai;
+    string tanggalAkhir;
 };
 
 struct Pengeluaran {
     int id = 0;
-    std::string tanggal;
-    std::string kategori;
+    string tanggal;
+    string kategori;
     double nominal = 0;
-    std::string catatan;
+    string catatan;
 };
 
 struct Pemasukan {
     int id = 0;
-    std::string tanggal;
-    std::string kategori;
+    string tanggal;
+    string kategori;
     double nominal = 0;
-    std::string catatan;
+    string catatan;
 };
 
 struct DataAplikasi {
     AnggaranBulanan anggaran;
-    std::vector<Pemasukan> daftarPemasukan;
-    std::vector<Pengeluaran> daftarPengeluaran;
+    vector<Pemasukan> daftarPemasukan;
+    vector<Pengeluaran> daftarPengeluaran;
 
     double totalSaldo = 0;
     double sisaSaldo = 0;

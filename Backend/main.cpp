@@ -4,9 +4,11 @@
 #include "ui.h"
 #include <iostream>
 
+using namespace std;
+
 int main() {
     if (!muatData()) {
-        std::cout << "Selamat datang! Atur anggaran periode ini dulu.\n";
+        cout << "Selamat datang! Atur anggaran periode ini dulu.\n";
         aturAnggaran();
     }
     jalankanMenu();
