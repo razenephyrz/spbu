@@ -383,6 +383,101 @@
         </widget>
        </item>
        <item>
+        <layout class="QHBoxLayout" name="dailyAllowanceRow">
+         <property name="spacing">
+          <number>16</number>
+         </property>
+         <item>
+          <widget class="QFrame" name="dailyAllowanceRemainingCard">
+           <property name="styleSheet">
+            <string>QFrame#dailyAllowanceRemainingCard{background:transparent;border:none;border-right:1px solid #C9CEC7;}</string>
+           </property>
+           <layout class="QVBoxLayout" name="dailyAllowanceRemainingLayout">
+            <property name="spacing">
+             <number>6</number>
+            </property>
+            <property name="leftMargin">
+             <number>12</number>
+            </property>
+            <property name="topMargin">
+             <number>10</number>
+            </property>
+            <property name="rightMargin">
+             <number>12</number>
+            </property>
+            <property name="bottomMargin">
+             <number>10</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="dailyAllowanceRemainingCap">
+              <property name="styleSheet">
+               <string>font-size:12px;font-weight:500;color:#68736C;</string>
+              </property>
+              <property name="text">
+               <string>Sisa Jatah Harian</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="dailyAllowanceRemainingValue">
+              <property name="styleSheet">
+               <string>font-size:24px;font-weight:700;color:#26332D;</string>
+              </property>
+              <property name="text">
+               <string>Rp 0</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="dailyAllowanceSpentCard">
+           <property name="styleSheet">
+            <string>QFrame#dailyAllowanceSpentCard{background:transparent;border:none;}</string>
+           </property>
+           <layout class="QVBoxLayout" name="dailyAllowanceSpentLayout">
+            <property name="spacing">
+             <number>6</number>
+            </property>
+            <property name="leftMargin">
+             <number>12</number>
+            </property>
+            <property name="topMargin">
+             <number>10</number>
+            </property>
+            <property name="rightMargin">
+             <number>12</number>
+            </property>
+            <property name="bottomMargin">
+             <number>10</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="dailyAllowanceSpentCap">
+              <property name="styleSheet">
+               <string>font-size:12px;font-weight:500;color:#68736C;</string>
+              </property>
+              <property name="text">
+               <string>Jatah Terpakai Hari Ini</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="dailyAllowanceSpentValue">
+              <property name="styleSheet">
+               <string>font-size:24px;font-weight:700;color:#B94E43;</string>
+              </property>
+              <property name="text">
+               <string>Rp 0</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
         <layout class="QHBoxLayout" name="aksiUtama">
          <property name="spacing">
           <number>12</number>
@@ -408,65 +503,6 @@
           </widget>
          </item>
         </layout>
-       </item>
-       <item>
-                <layout class="QHBoxLayout" name="dailyAllowanceRow">
-                 <property name="spacing">
-                  <number>16</number>
-                 </property>
-                 <item>
-                  <widget class="QFrame" name="dailyAllowanceRemainingCard">
-                   <property name="styleSheet">
-                    <string>QFrame#dailyAllowanceRemainingCard{background:transparent;border:none;border-right:1px solid #C9CEC7;}</string>
-                   </property>
-                   <layout class="QVBoxLayout" name="dailyAllowanceRemainingLayout">
-                    <property name="spacing"><number>6</number></property>
-                    <property name="leftMargin"><number>12</number></property>
-                    <property name="topMargin"><number>10</number></property>
-                    <property name="rightMargin"><number>12</number></property>
-                    <property name="bottomMargin"><number>10</number></property>
-                    <item>
-                     <widget class="QLabel" name="dailyAllowanceRemainingCap">
-                      <property name="styleSheet"><string>font-size:12px;font-weight:500;color:#68736C;</string></property>
-                      <property name="text"><string>Sisa Jatah Harian</string></property>
-                     </widget>
-                    </item>
-                    <item>
-                     <widget class="QLabel" name="dailyAllowanceRemainingValue">
-                      <property name="styleSheet"><string>font-size:24px;font-weight:700;color:#26332D;</string></property>
-                      <property name="text"><string>Rp 0</string></property>
-                     </widget>
-                    </item>
-                   </layout>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QFrame" name="dailyAllowanceSpentCard">
-                   <property name="styleSheet">
-                    <string>QFrame#dailyAllowanceSpentCard{background:transparent;border:none;}</string>
-                   </property>
-                   <layout class="QVBoxLayout" name="dailyAllowanceSpentLayout">
-                    <property name="spacing"><number>6</number></property>
-                    <property name="leftMargin"><number>12</number></property>
-                    <property name="topMargin"><number>10</number></property>
-                    <property name="rightMargin"><number>12</number></property>
-                    <property name="bottomMargin"><number>10</number></property>
-                    <item>
-                     <widget class="QLabel" name="dailyAllowanceSpentCap">
-                      <property name="styleSheet"><string>font-size:12px;font-weight:500;color:#68736C;</string></property>
-                      <property name="text"><string>Jatah Terpakai Hari Ini</string></property>
-                     </widget>
-                    </item>
-                    <item>
-                     <widget class="QLabel" name="dailyAllowanceSpentValue">
-                      <property name="styleSheet"><string>font-size:24px;font-weight:700;color:#B94E43;</string></property>
-                      <property name="text"><string>Rp 0</string></property>
-                     </widget>
-                    </item>
-                   </layout>
-                  </widget>
-                 </item>
-                </layout>
        </item>
        <item>
         <widget class="QFrame" name="cardRecent">
