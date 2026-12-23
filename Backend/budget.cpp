@@ -78,6 +78,11 @@ bool setBiayaTetap(double biaya) {
 JatahHarian hitungJatahHarian(const string& today) {
     JatahHarian jatah;
     DataAplikasi& data = dataAplikasi();
+    for (const Pengeluaran& pengeluaran : data.daftarPengeluaran) {
+        if (pengeluaran.tanggal == today)
+            jatah.terpakaiHariIni += pengeluaran.nominal;
+    }
+
     if (!tanggalValid(data.anggaran.tanggalMulai) ||
         !tanggalValid(data.anggaran.tanggalAkhir)) {
         return jatah;
@@ -90,11 +95,6 @@ JatahHarian hitungJatahHarian(const string& today) {
     int jumlahSisaHari = selisihHari(acuan, data.anggaran.tanggalAkhir) + 1;
     if (jumlahSisaHari > 1)
         jatah.sisaHari = jumlahSisaHari;
-
-    for (const Pengeluaran& pengeluaran : data.daftarPengeluaran) {
-        if (pengeluaran.tanggal == today)
-            jatah.terpakaiHariIni += pengeluaran.nominal;
-    }
 
     jatah.jatahHariIni = (data.sisaSaldo + jatah.terpakaiHariIni) / jatah.sisaHari;
     if (jatah.jatahHariIni > 0)
@@ -245,9 +245,3 @@ vector<Pengeluaran> filterBulanan(const string& tahunBulan) {
     return hasil;
 }
 
-map<string, double> ringkasanKategori() {
-    map<string, double> total;
-    for (const Pengeluaran& pengeluaran : dataAplikasi().daftarPengeluaran)
-        total[pengeluaran.kategori] += pengeluaran.nominal;
-    return total;
-}

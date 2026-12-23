@@ -111,13 +111,13 @@
            </property>
           </spacer>
          </item>
-         <item>
+         <item alignment="Qt::AlignmentFlag::AlignRight">
           <widget class="QLabel" name="lblTanggalBeranda">
            <property name="enabled">
             <bool>true</bool>
            </property>
            <property name="styleSheet">
-            <string>background:#FFFFFF;border:1px solid #C9CEC7;border-radius:2px;padding:6px 12px;font-size:12px;font-weight:500;color:#68736C;</string>
+            <string notr="true">background:#FFFFFF;border:2px solid rgb(0, 0, 0);border-radius:2px;padding:6px 12px;font-size:12px;font-weight:500; color: rgb(0, 0, 0)</string>
            </property>
            <property name="text">
             <string>Jumat, 18 Desember 2026</string>
@@ -475,16 +475,6 @@
              </widget>
             </item>
            </layout>
-          </item>
-          <item>
-           <widget class="QPushButton" name="btnCekTarget">
-            <property name="styleSheet">
-             <string>QPushButton{background:transparent;color:#B94E43;border:1px solid transparent;border-radius:2px;padding:4px 6px;font-size:12px;font-weight:700;}</string>
-            </property>
-            <property name="text">
-             <string>Cek Target</string>
-            </property>
-           </widget>
           </item>
          </layout>
         </widget>

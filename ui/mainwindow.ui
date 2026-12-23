@@ -214,25 +214,6 @@
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="navChart">
-           <property name="text">
-            <string>Chart</string>
-           </property>
-           <property name="cursor">
-            <enum>Qt::PointingHandCursor</enum>
-           </property>
-           <property name="checkable">
-            <bool>true</bool>
-           </property>
-           <property name="autoExclusive">
-            <bool>true</bool>
-           </property>
-           <property name="styleSheet">
-            <string>QPushButton{background:transparent;color:#68736C;border:none;border-radius:2px;padding:10px 14px;text-align:left;font-size:14px;font-weight:500;}QPushButton:hover{background:#EEEFEA;color:#26332D;}QPushButton:checked{background:#E2E7E0;color:#456B56;font-weight:600;}</string>
-           </property>
-          </widget>
-         </item>
-         <item>
           <widget class="QPushButton" name="navCsv">
            <property name="text">
             <string>Data CSV</string>
@@ -344,7 +325,6 @@
       </property>
       <widget class="HalamanBeranda" name="halamanBeranda"/>
       <widget class="HalamanMutasi" name="halamanMutasi"/>
-      <widget class="HalamanChart" name="halamanChart"/>
       <widget class="HalamanCsv" name="halamanCsv"/>
      </widget>
     </item>
@@ -362,12 +342,6 @@
    <class>HalamanMutasi</class>
    <extends>QWidget</extends>
    <header>halamanmutasi.h</header>
-   <container>1</container>
-  </customwidget>
-  <customwidget>
-   <class>HalamanChart</class>
-   <extends>QWidget</extends>
-   <header>halamanchart.h</header>
    <container>1</container>
   </customwidget>
   <customwidget>

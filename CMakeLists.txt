@@ -21,15 +21,14 @@ add_executable(spbu_ui_demo
     Backend/storage.cpp Backend/storage.h
     src/appstyle.cpp src/appstyle.h
     src/mainwindow.cpp src/mainwindow.h
-    src/doughnutchartwidget.cpp src/doughnutchartwidget.h
     # Header halaman harus didaftarkan agar AUTOUIC menemukannya
     src/halaman/halamanberanda.h src/halaman/halamanmutasi.h
-    src/halaman/halamanchart.h src/halaman/halamancsv.h
+    src/halaman/halamancsv.h
     ui/ikon.qrc
     ui/mainwindow.ui
     ui/halaman/halamanberanda.ui ui/halaman/halamanmutasi.ui
-    ui/halaman/halamanchart.ui ui/halaman/halamancsv.ui
-    ui/komponen/itemtransaksi.ui ui/komponen/itemlegenda.ui
+    ui/halaman/halamancsv.ui
+    ui/komponen/itemtransaksi.ui
     ui/komponen/itemtetap.ui ui/komponen/toast.ui
     ui/dialog/dialogtransaksi.ui ui/dialog/dialogtetap.ui ui/dialog/dialogkonfirmasi.ui)
 

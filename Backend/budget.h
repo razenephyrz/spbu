@@ -1,7 +1,6 @@
 #pragma once
 // Modul logika bisnis: perhitungan saldo, transaksi, filter, ringkasan.
 #include "models.h"
-#include <map>
 #include <string>
 #include <vector>
 
@@ -35,4 +34,3 @@ bool hapusTransaksi(bool pemasukan, int id);
 vector<Pengeluaran> filterKategori(const string& kategori);
 vector<Pengeluaran> filterHarian(const string& tanggal);
 vector<Pengeluaran> filterBulanan(const string& tahunBulan);  // "YYYY-MM"
-map<string, double> ringkasanKategori();

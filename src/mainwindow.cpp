@@ -1,7 +1,6 @@
 #include "mainwindow.h"
 
 #include <algorithm>
-#include <map>
 #include <set>
 
 #include <QApplication>
@@ -10,6 +9,8 @@
 #include <QDate>
 #include <QDateEdit>
 #include <QDialog>
+#include <QFile>
+#include <QFileDialog>
 #include <QFrame>
 #include <QLayout>
 #include <QLabel>
@@ -24,13 +25,11 @@
 #include <QVector>
 
 #include "budget.h"
-#include "doughnutchartwidget.h"
 #include "models.h"
 #include "storage.h"
 #include "ui_dialogkonfirmasi.h"
 #include "ui_dialogtetap.h"
 #include "ui_dialogtransaksi.h"
-#include "ui_itemlegenda.h"
 #include "ui_itemtetap.h"
 #include "ui_itemtransaksi.h"
 #include "ui_toast.h"
@@ -50,18 +49,43 @@ struct Transaction {
     QString color;
 };
 
-struct ChartSegment {
-    QString name;
-    QString color;
-    qint64 amount;
-};
-
 QString formatRupiah(qint64 amount) {
     QString digits = QString::number(qAbs(amount));
     for (int position = digits.length() - 3; position > 0; position -= 3) {
         digits.insert(position, '.');
     }
     return (amount < 0 ? "- Rp " : "Rp ") + digits;
+}
+
+QString csvField(QString value) {
+    value.replace('\r', ' ');
+    value.replace('\n', ' ');
+    value.replace('"', "\"\"");
+    return '"' + value + '"';
+}
+
+bool parseCsvLine(const QString &line, QStringList &fields) {
+    fields.clear();
+    QString field;
+    bool quoted = false;
+    for (qsizetype index = 0; index < line.size(); ++index) {
+        const QChar character = line[index];
+        if (quoted && character == '"' && index + 1 < line.size()
+            && line[index + 1] == '"') {
+            field += '"';
+            ++index;
+        } else if (character == '"') {
+            quoted = !quoted;
+        } else if (character == ',' && !quoted) {
+            fields.append(field);
+            field.clear();
+        } else {
+            field += character;
+        }
+    }
+    if (quoted) return false;
+    fields.append(field);
+    return true;
 }
 
 QString displayDate(const QString &isoDate) {
@@ -143,20 +167,6 @@ QFrame *createTransactionRow(const Transaction &transaction, bool showActions) {
     ui.btnItHapus->setVisible(showActions);
 
     return row;
-}
-
-QFrame *createLegendItem(const ChartSegment &segment, int percentage) {
-    auto *item = new QFrame;
-    Ui::ItemLegenda ui;
-    ui.setupUi(item);
-
-    ui.ilNama->setText(segment.name);
-    ui.ilNominal->setText(formatRupiah(segment.amount));
-    ui.ilPersen->setText(QString::number(percentage) + "%");
-    ui.ilDot->setStyleSheet(
-        QString("background:%1;border:none;border-radius:4px;").arg(segment.color));
-
-    return item;
 }
 
 QFrame *createFixedItem(const QString &category, const QString &note, qint64 amount,
@@ -382,9 +392,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     resize(1160, 760);
 
     setupNavigation();
-    setupHome();
     setupTransactions();
-    setupChart();
     setupCsv();
     refreshAll();
 }
@@ -392,7 +400,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 void MainWindow::setupNavigation() {
     auto &home = ui_.halamanBeranda->ui;
     const QVector<QPushButton *> navigationButtons = {
-        ui_.navBeranda, ui_.navMutasi, ui_.navChart, ui_.navCsv};
+        ui_.navBeranda, ui_.navMutasi, ui_.navCsv};
 
     const auto navigateTo = [this, navigationButtons](int pageIndex) {
         navigationButtons[pageIndex]->setChecked(true);
@@ -413,10 +421,6 @@ void MainWindow::setupNavigation() {
             ? QLocale(QLocale::Indonesian, QLocale::Indonesia)
                   .toString(periodStart, "MMMM yyyy")
             : "Anggaran belum diatur");
-}
-
-void MainWindow::setupHome() {
-    ui_.halamanBeranda->ui.dashWarningPanel->hide();
 }
 
 void MainWindow::setupTransactions() {
@@ -703,15 +707,15 @@ void MainWindow::refreshHome() {
                  formatRupiah(qRound64(dataAplikasi().pengeluaranTetap))));
 
     const JatahHarian allowance = hitungJatahHarian(hariIni());
-    const bool overDailyAllowance =
-        allowance.terpakaiHariIni > 0 && allowance.persen >= 100;
-    home.dashWarningPanel->setVisible(overDailyAllowance);
-    if (overDailyAllowance) {
-        home.lblWarnList->setText(
-            QString("Pengeluaran hari ini (%1) telah mencapai/melebihi jatah aman (%2).")
-                .arg(formatRupiah(qRound64(allowance.terpakaiHariIni)),
-                     formatRupiah(qRound64(allowance.jatahHariIni))));
-    }
+    const bool hasBudget =
+        tanggalValid(dataAplikasi().anggaran.tanggalMulai)
+        && tanggalValid(dataAplikasi().anggaran.tanggalAkhir);
+    const qint64 dailyLimit = qRound64(allowance.jatahHariIni);
+    const qint64 spentToday = qRound64(allowance.terpakaiHariIni);
+    const qint64 remainingToday = qMax<qint64>(0, dailyLimit - spentToday);
+    home.dailyAllowanceRemainingValue->setText(
+        hasBudget ? formatRupiah(remainingToday) : "—");
+    home.dailyAllowanceSpentValue->setText(formatRupiah(spentToday));
 
     const QVector<Transaction> transactions = backendTransactions();
     const int recentCount = qMin(5, static_cast<int>(transactions.size()));
@@ -722,66 +726,9 @@ void MainWindow::refreshHome() {
     home.lblRecentEmpty->setVisible(recentCount == 0);
 }
 
-void MainWindow::refreshChart(bool income) {
-    auto &chartPage = ui_.halamanChart->ui;
-    for (int index = chartPage.legendList->count() - 1; index >= 0; --index) {
-        QLayoutItem *item = chartPage.legendList->itemAt(index);
-        QWidget *widget = item ? item->widget() : nullptr;
-        if (widget && widget != chartPage.lblLegendEmpty) {
-            delete chartPage.legendList->takeAt(index)->widget();
-            delete item;
-        }
-    }
-
-    std::map<QString, qint64> totals;
-    const QString currentMonth = QDate::currentDate().toString("yyyy-MM");
-    const bool allTime = chartPage.cbChartPeriode->currentText() == "Semua Waktu";
-    if (income) {
-        for (const Pemasukan &entry : dataAplikasi().daftarPemasukan) {
-            const QString date = QString::fromStdString(entry.tanggal);
-            if (allTime || date.startsWith(currentMonth)) {
-                totals[QString::fromStdString(entry.kategori)] += qRound64(entry.nominal);
-            }
-        }
-    } else if (allTime) {
-        for (const auto &entry : ringkasanKategori()) {
-            totals[QString::fromStdString(entry.first)] = qRound64(entry.second);
-        }
-    } else {
-        for (const Pengeluaran &entry : dataAplikasi().daftarPengeluaran) {
-            const QString date = QString::fromStdString(entry.tanggal);
-            if (allTime || date.startsWith(currentMonth)) {
-                totals[QString::fromStdString(entry.kategori)] += qRound64(entry.nominal);
-            }
-        }
-    }
-
-    qint64 total = 0;
-    for (const auto &entry : totals) total += entry.second;
-    QVector<DoughnutChartWidget::Segment> chartSegments;
-    for (const auto &entry : totals) {
-        const ChartSegment segment{entry.first,
-                                   income ? IncomeColor : categoryColor(entry.first),
-                                   entry.second};
-        const int percentage = total > 0
-            ? qRound(entry.second * 100.0 / total)
-            : 0;
-        chartSegments.append({segment.name, segment.amount, segment.color});
-        chartPage.legendList->insertWidget(
-            chartPage.legendList->indexOf(chartPage.lblLegendEmpty),
-            createLegendItem(segment, percentage));
-    }
-    chartPage.lblLegendEmpty->setVisible(totals.empty());
-    chartPage.chartWidget->setData(
-        chartSegments,
-        income ? "Total Pemasukan" : "Total Pengeluaran",
-        formatRupiah(total));
-}
-
 void MainWindow::refreshAll() {
     refreshHome();
     refreshTransactions();
-    refreshChart(chartIncome_);
     refreshCsvPreview();
     const QDate periodStart = QDate::fromString(
         QString::fromStdString(dataAplikasi().anggaran.tanggalMulai), Qt::ISODate);
@@ -812,16 +759,6 @@ void MainWindow::addTransaction(bool income) {
     refreshAll();
 }
 
-void MainWindow::setupChart() {
-    auto &chartPage = ui_.halamanChart->ui;
-    QObject::connect(chartPage.btnChartKeluar, &QPushButton::clicked, this,
-                     [this] { chartIncome_ = false; refreshChart(false); });
-    QObject::connect(chartPage.btnChartMasuk, &QPushButton::clicked, this,
-                     [this] { chartIncome_ = true; refreshChart(true); });
-    QObject::connect(chartPage.cbChartPeriode, &QComboBox::currentTextChanged, this,
-                     [this] { refreshChart(chartIncome_); });
-}
-
 void MainWindow::setupCsv() {
     auto &csvPage = ui_.halamanCsv->ui;
 
@@ -842,31 +779,198 @@ void MainWindow::setupCsv() {
     };
 
     QObject::connect(csvPage.btnExpTransaksi, &QPushButton::clicked, this,
-                     [this, showToast] {
-                         simpanData();
-                         showToast("Anggaran dan transaksi disimpan ke file CSV backend.",
-                                   IncomeColor);
+                     [this, &csvPage, showToast] {
+                         const QString path = QFileDialog::getSaveFileName(
+                             this, "Ekspor Transaksi", "transaksi.csv", "CSV (*.csv)");
+                         if (path.isEmpty()) return;
+                         QFile file(path);
+                         if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+                             QMessageBox::warning(this, "Ekspor gagal", file.errorString());
+                             return;
+                         }
+                         file.write(csvPage.prevTransaksi->toPlainText().toUtf8());
+                         showToast("Transaksi berhasil diekspor.", IncomeColor);
                      });
     QObject::connect(csvPage.btnImpTransaksi, &QPushButton::clicked, this,
                      [this] {
-                         const bool budgetLoaded = muatData();
-                         refreshAll();
-                         if (!budgetLoaded) {
-                             QMessageBox::warning(
-                                 this, "Anggaran CSV tidak ditemukan",
-                                 "File transaksi dibaca jika tersedia, tetapi anggaran.csv "
-                                 "tidak berhasil dimuat.");
+                         const QString path = QFileDialog::getOpenFileName(
+                             this, "Impor Transaksi", QString(), "CSV (*.csv)");
+                         if (path.isEmpty()) return;
+                         QFile file(path);
+                         if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+                             QMessageBox::warning(this, "Impor gagal", file.errorString());
+                             return;
                          }
+
+                         const QStringList lines =
+                             QString::fromUtf8(file.readAll()).split('\n');
+                         QStringList header;
+                         if (lines.isEmpty() || !parseCsvLine(lines.first(), header)
+                             || header.size() != 6) {
+                             QMessageBox::warning(
+                                 this, "Format CSV tidak valid",
+                                 "Gunakan kolom id,tanggal,tipe,kategori,nominal,catatan.");
+                             return;
+                         }
+                         header[0].remove(QChar(0xFEFF));
+                         const QStringList expected = {
+                             "id", "tanggal", "tipe", "kategori", "nominal", "catatan"};
+                         for (int index = 0; index < expected.size(); ++index) {
+                             if (header[index].trimmed().compare(
+                                     expected[index], Qt::CaseInsensitive) != 0) {
+                                 QMessageBox::warning(
+                                     this, "Format CSV tidak valid",
+                                     "Gunakan kolom id,tanggal,tipe,kategori,nominal,catatan.");
+                                 return;
+                             }
+                         }
+
+                         QVector<Transaction> imported;
+                         for (int index = 1; index < lines.size(); ++index) {
+                             if (lines[index].trimmed().isEmpty()) continue;
+                             QStringList fields;
+                             bool amountValid = false;
+                             if (!parseCsvLine(lines[index].trimmed(), fields)
+                                 || fields.size() != 6) {
+                                 imported.clear();
+                                 break;
+                             }
+                             const QString type = fields[2].trimmed().toLower();
+                             const bool income = type == "pemasukan";
+                             const qint64 amount = fields[4].trimmed().toLongLong(&amountValid);
+                             const QString date = fields[1].trimmed();
+                             if ((!income && type != "pengeluaran") || !amountValid
+                                 || amount <= 0 || !tanggalValid(date.toStdString())
+                                 || fields[3].trimmed().isEmpty()) {
+                                 imported.clear();
+                                 break;
+                             }
+                             imported.append({0, fields[5], fields[3].trimmed(), date,
+                                              amount, income,
+                                              income ? IncomeColor : categoryColor(fields[3])});
+                         }
+                         if (imported.isEmpty() && lines.size() > 1) {
+                             const bool hasRows = std::any_of(
+                                 lines.cbegin() + 1, lines.cend(),
+                                 [](const QString &line) { return !line.trimmed().isEmpty(); });
+                             if (hasRows) {
+                                 QMessageBox::warning(
+                                     this, "Impor gagal",
+                                     "CSV berisi baris yang tidak valid atau tidak memiliki transaksi.");
+                                 return;
+                             }
+                         }
+                         if (!confirmAction(
+                                 this, "Ganti Transaksi",
+                                 "Transaksi saat ini akan diganti dengan isi file CSV. Lanjutkan?")) {
+                             return;
+                         }
+                         dataAplikasi().daftarPemasukan.clear();
+                         dataAplikasi().daftarPengeluaran.clear();
+                         for (const Transaction &transaction : imported) {
+                             if (transaction.income) {
+                                 tambahPemasukan(transaction.date.toStdString(),
+                                                 transaction.category.toStdString(),
+                                                 transaction.amount,
+                                                 transaction.note.toStdString());
+                             } else {
+                                 tambahPengeluaran(transaction.date.toStdString(),
+                                                   transaction.category.toStdString(),
+                                                   transaction.amount,
+                                                   transaction.note.toStdString());
+                             }
+                         }
+                         simpanData();
+                         refreshAll();
+                         QMessageBox::information(this, "Impor selesai",
+                                                  QString("%1 transaksi berhasil dimuat.")
+                                                      .arg(imported.size()));
                      });
-    const auto unsupportedCsvAction = [this](QPushButton *button) {
-        QObject::connect(button, &QPushButton::clicked, this, [this] {
-            QMessageBox::information(
-                this, "Fitur belum tersedia",
-                "Backend saat ini hanya menyediakan penyimpanan anggaran dan transaksi.");
-        });
-    };
-    unsupportedCsvAction(csvPage.btnExpTetap);
-    unsupportedCsvAction(csvPage.btnImpTetap);
+    QObject::connect(csvPage.btnExpTetap, &QPushButton::clicked, this,
+                     [this, &csvPage, showToast] {
+                         const QString path = QFileDialog::getSaveFileName(
+                             this, "Ekspor Anggaran Tetap", "anggaran_tetap.csv",
+                             "CSV (*.csv)");
+                         if (path.isEmpty()) return;
+                         QFile file(path);
+                         if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+                             QMessageBox::warning(this, "Ekspor gagal", file.errorString());
+                             return;
+                         }
+                         file.write(csvPage.prevTetap->toPlainText().toUtf8());
+                         showToast("Anggaran tetap berhasil diekspor.", IncomeColor);
+                     });
+    QObject::connect(csvPage.btnImpTetap, &QPushButton::clicked, this,
+                     [this, showToast] {
+                         const QString path = QFileDialog::getOpenFileName(
+                             this, "Impor Anggaran Tetap", QString(), "CSV (*.csv)");
+                         if (path.isEmpty()) return;
+                         QFile file(path);
+                         if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+                             QMessageBox::warning(this, "Impor gagal", file.errorString());
+                             return;
+                         }
+                         const QStringList lines =
+                             QString::fromUtf8(file.readAll()).split('\n');
+                         QStringList header;
+                         if (lines.isEmpty() || !parseCsvLine(lines.first(), header)
+                             || header.size() != 2 || header[0].trimmed() != "jenis"
+                             || header[1].trimmed() != "nominal") {
+                             QMessageBox::warning(this, "Format CSV tidak valid",
+                                                  "Gunakan kolom jenis,nominal.");
+                             return;
+                         }
+                         qint64 income = -1;
+                         qint64 expense = -1;
+                         for (int index = 1; index < lines.size(); ++index) {
+                             if (lines[index].trimmed().isEmpty()) continue;
+                             QStringList fields;
+                             bool amountValid = false;
+                             if (!parseCsvLine(lines[index].trimmed(), fields)
+                                 || fields.size() != 2) {
+                                 income = expense = -1;
+                                 break;
+                             }
+                             const qint64 amount = fields[1].trimmed().toLongLong(&amountValid);
+                             if (!amountValid || amount < 0) {
+                                 income = expense = -1;
+                                 break;
+                             }
+                             if (fields[0].trimmed() == "pemasukan_tetap") income = amount;
+                             else if (fields[0].trimmed() == "pengeluaran_tetap") expense = amount;
+                             else {
+                                 income = expense = -1;
+                                 break;
+                             }
+                         }
+                         if (income < 0 || expense < 0) {
+                             QMessageBox::warning(this, "Impor gagal",
+                                                  "CSV harus berisi pemasukan_tetap dan "
+                                                  "pengeluaran_tetap dengan nominal valid.");
+                             return;
+                         }
+                         QDate start = QDate::fromString(
+                             QString::fromStdString(dataAplikasi().anggaran.tanggalMulai),
+                             Qt::ISODate);
+                         QDate end = QDate::fromString(
+                             QString::fromStdString(dataAplikasi().anggaran.tanggalAkhir),
+                             Qt::ISODate);
+                         if (!start.isValid() || !end.isValid()) {
+                             start = QDate(QDate::currentDate().year(),
+                                           QDate::currentDate().month(), 1);
+                             end = start.addMonths(1).addDays(-1);
+                         }
+                         if (!confirmAction(this, "Ganti Anggaran Tetap",
+                                            "Anggaran tetap saat ini akan diganti. Lanjutkan?")) {
+                             return;
+                         }
+                         setAnggaran(income, start.toString(Qt::ISODate).toStdString(),
+                                     end.toString(Qt::ISODate).toStdString());
+                         setBiayaTetap(expense);
+                         simpanData();
+                         refreshAll();
+                         showToast("Anggaran tetap berhasil diimpor.", IncomeColor);
+                     });
     const auto connectCopy = [this, &csvPage, &showToast](
                                  QPushButton *button, QPlainTextEdit *preview) {
         QObject::connect(button, &QPushButton::clicked, this,
@@ -878,10 +982,33 @@ void MainWindow::setupCsv() {
     connectCopy(csvPage.btnSalinTransaksi, csvPage.prevTransaksi);
     connectCopy(csvPage.btnSalinTetap, csvPage.prevTetap);
 
-    QObject::connect(csvPage.btnDataContoh, &QPushButton::clicked, this, [this] {
-        QMessageBox::information(
-            this, "Data contoh belum tersedia",
-            "Backend tidak menyediakan dataset contoh. Data yang ada tetap dipertahankan.");
+    QObject::connect(csvPage.btnDataContoh, &QPushButton::clicked, this,
+                     [this, showToast] {
+        if (!confirmAction(this, "Muat Data Contoh",
+                           "Data anggaran dan transaksi saat ini akan diganti. Lanjutkan?")) {
+            return;
+        }
+        const QDate today = QDate::currentDate();
+        const QDate start(today.year(), today.month(), 1);
+        const QDate end = start.addMonths(1).addDays(-1);
+        dataAplikasi().daftarPemasukan.clear();
+        dataAplikasi().daftarPengeluaran.clear();
+        setAnggaran(4500000, start.toString(Qt::ISODate).toStdString(),
+                    end.toString(Qt::ISODate).toStdString());
+        setBiayaTetap(1250000);
+        tambahPemasukan(today.addDays(-5).toString(Qt::ISODate).toStdString(),
+                        "Kiriman Ortu", 3500000, "Uang bulanan");
+        tambahPemasukan(today.addDays(-2).toString(Qt::ISODate).toStdString(),
+                        "Freelance", 500000, "Proyek desain");
+        tambahPengeluaran(today.addDays(-3).toString(Qt::ISODate).toStdString(),
+                          "Kos & Listrik", 900000, "Sewa kamar");
+        tambahPengeluaran(today.addDays(-1).toString(Qt::ISODate).toStdString(),
+                          "Makan", 45000, "Makan siang");
+        tambahPengeluaran(today.toString(Qt::ISODate).toStdString(),
+                          "Transport", 25000, "Perjalanan kampus");
+        simpanData();
+        refreshAll();
+        showToast("Data contoh berhasil dimuat.", IncomeColor);
     });
     QObject::connect(csvPage.btnResetData, &QPushButton::clicked, this, [this, showToast] {
         if (confirmAction(this, "Reset Semua Data", "Semua data akan dihapus. Lanjutkan?")) {
@@ -905,18 +1032,18 @@ void MainWindow::refreshCsvPreview() {
             QString("%1,%2,pemasukan,%3,%4,%5")
                 .arg(entry.id)
                 .arg(QString::fromStdString(entry.tanggal))
-                .arg(QString::fromStdString(entry.kategori))
+                .arg(csvField(QString::fromStdString(entry.kategori)))
                 .arg(qRound64(entry.nominal))
-                .arg(QString::fromStdString(entry.catatan)));
+                .arg(csvField(QString::fromStdString(entry.catatan))));
     }
     for (const Pengeluaran &entry : dataAplikasi().daftarPengeluaran) {
         transactionLines.append(
             QString("%1,%2,pengeluaran,%3,%4,%5")
                 .arg(entry.id)
                 .arg(QString::fromStdString(entry.tanggal))
-                .arg(QString::fromStdString(entry.kategori))
+                .arg(csvField(QString::fromStdString(entry.kategori)))
                 .arg(qRound64(entry.nominal))
-                .arg(QString::fromStdString(entry.catatan)));
+                .arg(csvField(QString::fromStdString(entry.catatan))));
     }
     csvPage.prevTransaksi->setPlainText(transactionLines.join('\n'));
     csvPage.prevTetap->setPlainText(
